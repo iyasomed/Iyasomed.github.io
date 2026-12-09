@@ -98,3 +98,115 @@ body{color:var(--content-ink);background:#f3f6f8}
  .container article h1,.container article h2#intro{font-size:30px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.article-list li{transition:none}}
+
+
+/* ==========================================================
+   Premium spacious layout — homepage, blog and all articles
+   ========================================================== */
+.site-header-inner{width:min(1320px,calc(100% - 64px));min-height:88px;gap:34px}
+.site-brand-mark{width:46px;height:46px;border-radius:13px;font-size:25px}
+.site-brand strong{font-size:20px;letter-spacing:1.8px}
+.site-nav{gap:10px 25px}
+.site-nav a{font-size:14px}
+.site-nav .site-nav-cta{padding:12px 20px;border-radius:7px}
+.site-footer-inner{max-width:1320px}
+
+/* Homepage */
+body:has(>.topline) .wrap{width:min(1320px,92%);max-width:1320px}
+body:has(>.topline) .hero{padding:112px 0 108px}
+body:has(>.topline) .hero-grid{grid-template-columns:minmax(0,1.2fr) minmax(350px,.8fr);gap:72px}
+body:has(>.topline) .hero h1{max-width:850px;font-size:clamp(44px,5.4vw,70px);line-height:1.06;letter-spacing:-2px}
+body:has(>.topline) .hero p{max-width:760px;font-size:19px;line-height:1.8}
+body:has(>.topline) .hero-card{padding:34px;border-radius:18px;box-shadow:0 22px 55px rgba(0,0,0,.12)}
+body:has(>.topline) .hero-card h2{font-size:25px;line-height:1.35}
+body:has(>.topline) .section{padding:96px 0}
+body:has(>.topline) h2{font-size:clamp(32px,3.5vw,46px);line-height:1.16;letter-spacing:-.8px}
+body:has(>.topline) .intro{max-width:860px;font-size:17px;line-height:1.85}
+body:has(>.topline) .product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+body:has(>.topline) .product{padding:26px;border-radius:14px;min-height:190px}
+body:has(>.topline) .product h3{font-size:19px;line-height:1.4}
+body:has(>.topline) .factory-grid{gap:18px}
+body:has(>.topline) .factory-item{padding:25px;border-radius:13px}
+body:has(>.topline) .about-grid{gap:72px}
+body:has(>.topline) .about-box{padding:34px;border-radius:16px}
+body:has(>.topline) .oem-grid{gap:64px}
+body:has(>.topline) .insights-grid{gap:20px}
+body:has(>.topline) .insight{padding:26px;border-radius:13px}
+body:has(>.topline) .contact-panel{padding:38px;border-radius:16px}
+body:has(>.topline) .video-section{padding:78px 0 84px}
+body:has(>.topline) .video-wrap{max-width:1040px}
+body:has(>.topline) .video-frame{border-radius:18px;box-shadow:0 24px 60px rgba(16,45,77,.18)}
+
+/* Blog landing page */
+.blog-page{max-width:1320px!important}
+.blog-hero{padding:clamp(42px,6vw,76px);margin:0 0 48px;border-radius:20px;background:linear-gradient(118deg,#edf5f9 0%,#e8f2f6 55%,#f5fafb 100%)}
+.blog-hero h1{max-width:900px;font-size:clamp(40px,5vw,60px);line-height:1.08;letter-spacing:-1.6px}
+.blog-intro{max-width:850px;font-size:18px;line-height:1.85}
+.blog-trust-line{margin-top:30px;gap:12px 28px;font-size:13px}
+.blog-library{grid-template-columns:1fr minmax(320px,460px);margin-bottom:28px}
+.blog-library-heading h2{font-size:30px}
+.article-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.article-list li{min-height:218px;padding:26px!important;border-radius:14px!important;box-shadow:0 5px 20px rgba(16,45,77,.035)}
+.article-list a{font-size:18px;line-height:1.5}
+.article-list p.summary{font-size:14px;line-height:1.75}
+
+/* Article pages: wider editorial canvas, comfortable reading measure */
+.breadcrumbs{max-width:1320px;margin-top:30px;padding:0 34px;font-size:13px}
+.container:has(article){max-width:1320px!important;margin:28px auto 76px!important;padding:76px clamp(34px,7vw,110px)!important;border:1px solid #e7edf1;border-radius:20px;box-shadow:0 18px 55px rgba(16,45,77,.055)}
+.container article{max-width:900px;font-size:18px;line-height:1.92}
+.container article:before{content:"IYASOCARE  /  MOBILITY & REHABILITATION";display:block;margin:0 0 20px;color:#31809a;font-size:11px;font-weight:800;letter-spacing:2px}
+.container article h1,.container article h2#intro{max-width:880px;margin:0 0 20px;font-size:clamp(38px,4.5vw,54px);line-height:1.1;letter-spacing:-1.25px}
+.container article .meta-info{margin-bottom:38px;padding-bottom:25px;color:#718596;font-size:13px}
+.container article p{font-size:18px;line-height:1.92;margin-bottom:1.25em}
+.container article>p:first-of-type{font-size:19px;line-height:1.9;color:#344d60}
+.container article h2:not(#intro){margin:2.35em 0 .75em;padding-top:12px;font-size:31px;line-height:1.28;letter-spacing:-.5px}
+.container article h3{margin:1.9em 0 .7em;font-size:23px;line-height:1.38}
+.container article h4{margin:1.55em 0 .6em;font-size:18px}
+.container article ul,.container article ol{margin-bottom:1.5em}
+.container article li{margin:.5em 0;line-height:1.85}
+.container article img{max-width:min(100%,860px);margin:34px auto;border-radius:14px;box-shadow:0 12px 30px rgba(16,45,77,.08)}
+.container article table{margin:30px 0;font-size:15px}
+.container article th,.container article td{padding:14px 16px}
+.container article .toc{margin:38px 0 42px;padding:28px 30px;border-radius:13px}
+
+@media(max-width:900px){
+ .site-header-inner{width:calc(100% - 40px)}
+ body:has(>.topline) .hero{padding:82px 0}
+ body:has(>.topline) .hero-grid{grid-template-columns:1fr;gap:38px}
+ body:has(>.topline) .about-grid,body:has(>.topline) .oem-grid{gap:34px}
+ .article-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .container:has(article){padding:54px 42px!important}
+}
+@media(max-width:760px){
+ .site-header-inner{width:calc(100% - 32px);min-height:0;padding:16px 0}
+ .site-nav{gap:10px 15px}
+ .site-nav a{font-size:12px}
+ body:has(>.topline) .hero{padding:66px 0}
+ body:has(>.topline) .hero h1{font-size:clamp(36px,8vw,52px);letter-spacing:-1.2px}
+ body:has(>.topline) .section{padding:64px 0}
+ body:has(>.topline) .product-grid,body:has(>.topline) .insights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body:has(>.topline) .video-section{padding:56px 0}
+ .blog-hero{padding:34px 26px;margin-bottom:34px}
+ .blog-hero h1{font-size:clamp(34px,7vw,46px)}
+ .blog-intro{font-size:16px}
+ .blog-library{grid-template-columns:1fr;gap:14px}
+ .article-count{text-align:left}
+ .container:has(article){margin:18px 12px 40px!important;padding:38px 28px!important;border-radius:14px}
+ .container article{font-size:16px;line-height:1.85}
+ .container article p,.container article>p:first-of-type{font-size:16px;line-height:1.85}
+ .container article h1,.container article h2#intro{font-size:clamp(32px,7vw,42px)}
+ .container article h2:not(#intro){font-size:26px}
+ .container article h3{font-size:20px}
+ .breadcrumbs{padding:0 18px;margin-top:18px}
+}
+@media(max-width:520px){
+ .article-list{grid-template-columns:1fr}
+ body:has(>.topline) .product-grid,body:has(>.topline) .insights-grid{grid-template-columns:1fr}
+ body:has(>.topline) .factory-grid{grid-template-columns:1fr 1fr}
+ body:has(>.topline) .hero-card{padding:24px}
+ .blog-hero{padding:28px 22px}
+ .blog-trust-line{display:grid;gap:9px}
+ .container:has(article){padding:30px 21px!important}
+ .container article h1,.container article h2#intro{font-size:32px}
+ .container article .toc{padding:20px}
+}
