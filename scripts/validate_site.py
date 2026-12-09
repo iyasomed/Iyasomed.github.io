@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Validate the public sitemap against files and canonical tags."""
+"""Validate sitemap entries, HTML structure, local assets, and shared CSS."""
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
+import posixpath
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -12,21 +14,39 @@ EXPECTED_HOST = "iyasomed.github.io"
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
 
-class HeadParser(HTMLParser):
+class SiteParser(HTMLParser):
     def __init__(self):
-        super().__init__()
+        super().__init__(convert_charrefs=True)
         self.canonical = None
         self.h1_count = 0
+        self.html_count = 0
+        self.body_count = 0
+        self.article_count = 0
+        self.ids = []
+        self.local_assets = []
 
     def handle_starttag(self, tag, attrs):
-        if tag.lower() == "h1":
-            self.h1_count += 1
-        if tag.lower() != "link":
-            return
+        tag = tag.lower()
         values = dict(attrs)
-        rel = values.get("rel", "").lower().split()
-        if "canonical" in rel:
-            self.canonical = values.get("href")
+        if "id" in values:
+            self.ids.append(values["id"])
+        if tag == "html":
+            self.html_count += 1
+        elif tag == "body":
+            self.body_count += 1
+        elif tag == "article":
+            self.article_count += 1
+        elif tag == "h1":
+            self.h1_count += 1
+        elif tag == "link":
+            rel = values.get("rel", "").lower().split()
+            href = values.get("href", "")
+            if "canonical" in rel:
+                self.canonical = href
+            if "stylesheet" in rel and href:
+                self.local_assets.append(href)
+        elif tag == "script" and values.get("src"):
+            self.local_assets.append(values["src"])
 
 
 def fail(message):
@@ -34,10 +54,18 @@ def fail(message):
     return 1
 
 
+def validate_css(path):
+    css = path.read_text(encoding="utf-8")
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"""(["'])(?:\\.|(?!\1).)*\1""", "", css)
+    if css.count("{") != css.count("}"):
+        return f"Unbalanced CSS braces in {path.relative_to(ROOT)}"
+    return None
+
+
 def main():
     if not SITEMAP.is_file():
         return fail("sitemap.xml is missing")
-
     try:
         root = ET.parse(SITEMAP).getroot()
     except ET.ParseError as exc:
@@ -50,6 +78,7 @@ def main():
         return fail("sitemap.xml contains duplicate URLs")
 
     errors = []
+    checked = 0
     for url in urls:
         parsed = urlparse(url)
         if parsed.scheme != "https" or parsed.netloc != EXPECTED_HOST:
@@ -61,17 +90,36 @@ def main():
         if not target.is_file():
             errors.append(f"Sitemap URL has no matching file: {url}")
             continue
-
         try:
             html = target.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             errors.append(f"HTML file is not UTF-8: {relative}")
             continue
 
-        parser = HeadParser()
+        parser = SiteParser()
         parser.feed(html)
-        if relative.startswith("articles/") and parser.h1_count != 1:
-            errors.append(f"Expected exactly one H1 in {relative}, found {parser.h1_count}")
+        checked += 1
+
+        if parser.html_count != 1 or parser.body_count != 1:
+            errors.append(
+                f"Expected one html and body element in {relative}; "
+                f"found html={parser.html_count}, body={parser.body_count}"
+            )
+        if relative.startswith("articles/"):
+            if parser.article_count != 1:
+                errors.append(
+                    f"Expected exactly one article element in {relative}, "
+                    f"found {parser.article_count}"
+                )
+            if parser.h1_count != 1:
+                errors.append(
+                    f"Expected exactly one H1 in {relative}, found {parser.h1_count}"
+                )
+
+        duplicates = sorted({item for item in parser.ids if parser.ids.count(item) > 1})
+        if duplicates:
+            errors.append(f"Duplicate HTML id values in {relative}: {', '.join(duplicates)}")
+
         if not parser.canonical:
             errors.append(f"Missing canonical tag: {relative}")
         elif parser.canonical.rstrip("/") != url.rstrip("/"):
@@ -80,12 +128,35 @@ def main():
                 f"{parser.canonical} != {url}"
             )
 
+        for asset in parser.local_assets:
+            asset_url = urlparse(asset)
+            if asset_url.scheme or asset_url.netloc or asset.startswith("data:"):
+                continue
+            asset_path = unquote(asset_url.path)
+            if not asset_path:
+                continue
+            resolved = (
+                asset_path.lstrip("/")
+                if asset_path.startswith("/")
+                else posixpath.normpath(posixpath.join(posixpath.dirname(relative), asset_path))
+            )
+            if not (ROOT / resolved).is_file():
+                errors.append(f"Missing local CSS/JS asset in {relative}: {asset}")
+
+    for css_path in (ROOT / "assets" / "css").glob("*.css"):
+        css_error = validate_css(css_path)
+        if css_error:
+            errors.append(css_error)
+
     if errors:
         for error in errors:
             print(f"ERROR: {error}")
         return 1
 
-    print(f"OK: validated {len(urls)} sitemap URLs, files, and canonical tags.")
+    print(
+        f"OK: validated {checked} sitemap pages, HTML structure, unique IDs, "
+        "canonical URLs, local CSS/JS assets, and CSS brace balance."
+    )
     return 0
 
 
