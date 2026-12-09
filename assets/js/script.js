@@ -13,7 +13,7 @@ if (backToTop) {
   const article = container && container.querySelector(":scope > article");
   if (!container || !article) return;
 
-  const headings = [...article.querySelectorAll("h2, h3")]
+  const headings = [...article.querySelectorAll("h2")]
     .filter(heading => heading.textContent.trim());
   if (!headings.length) return;
 
