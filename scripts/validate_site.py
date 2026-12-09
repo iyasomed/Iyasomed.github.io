@@ -116,6 +116,32 @@ def main():
                     f"Expected exactly one H1 in {relative}, found {parser.h1_count}"
                 )
 
+            article_match = re.search(
+                r"<article\\b[^>]*>([\\s\\S]*?)</article>", html, re.I
+            )
+            toc_match = re.search(
+                r"<aside\\b[^>]*class=[\\\"'][^\\\"']*article-toc[^\\\"']*[\\\"'][^>]*>"
+                r"([\\s\\S]*?)</aside>",
+                html,
+                re.I,
+            )
+            if not toc_match:
+                errors.append(f"Missing static article table of contents: {relative}")
+            elif article_match:
+                article_html = article_match.group(1)
+                article_h2_ids = set(
+                    re.findall(r"<h2\\b[^>]*\\bid=[\\\"']([^\\\"']+)", article_html, re.I)
+                )
+                toc_targets = re.findall(
+                    r'href=[\\\"']#([^\\\"']+)', toc_match.group(1), re.I
+                )
+                invalid_targets = sorted(set(toc_targets) - article_h2_ids)
+                if invalid_targets:
+                    errors.append(
+                        f"TOC links must target article H2 headings in {relative}: "
+                        f"{', '.join(invalid_targets)}"
+                    )
+
         duplicates = sorted({item for item in parser.ids if parser.ids.count(item) > 1})
         if duplicates:
             errors.append(f"Duplicate HTML id values in {relative}: {', '.join(duplicates)}")
