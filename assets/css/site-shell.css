@@ -154,7 +154,6 @@ body:has(>.topline) .video-frame{border-radius:18px;box-shadow:0 24px 60px rgba(
 .breadcrumbs{max-width:1320px;margin-top:30px;padding:0 34px;font-size:13px}
 .container:has(article){max-width:1320px!important;margin:28px auto 76px!important;padding:76px clamp(34px,7vw,110px)!important;border:1px solid #e7edf1;border-radius:20px;box-shadow:0 18px 55px rgba(16,45,77,.055)}
 .container article{max-width:900px;font-size:18px;line-height:1.92}
-.container article:before{content:"IYASOCARE  /  MOBILITY & REHABILITATION";display:block;margin:0 0 20px;color:#31809a;font-size:11px;font-weight:800;letter-spacing:2px}
 .container article h1,.container article h2#intro{max-width:880px;margin:0 0 24px;font-size:clamp(32px,3.6vw,44px);line-height:1.18;letter-spacing:-.8px}
 .container article .meta-info{margin-bottom:38px;padding-bottom:25px;color:#718596;font-size:13px}
 .container article p{font-size:18px;line-height:1.92;margin-bottom:1.25em}
