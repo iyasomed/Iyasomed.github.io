@@ -299,3 +299,29 @@ body:has(>.topline) .video-frame{border-radius:18px;box-shadow:0 24px 60px rgba(
     padding: 30px 21px !important;
   }
 }
+
+
+/* Final override: article card spans the viewport with only 30px outer gutters. */
+body .container:has(> .article-toc) {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: calc(100vw - 60px) !important;
+  max-width: none !important;
+  margin: 28px 30px 76px !important;
+  padding: 48px 30px !important;
+}
+body .container:has(> .article-toc) > article {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: min(100%, 1100px) !important;
+  max-width: 1100px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+@media (max-width: 760px) {
+  body .container:has(> .article-toc) {
+    width: calc(100vw - 24px) !important;
+    margin: 18px 12px 40px !important;
+    padding: 30px 21px !important;
+  }
+}
