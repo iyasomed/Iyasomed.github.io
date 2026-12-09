@@ -273,3 +273,29 @@ body:has(>.topline) .video-frame{border-radius:18px;box-shadow:0 24px 60px rgba(
     margin: 0 auto !important;
   }
 }
+
+
+/* Article canvas: keep the white card close to the viewport edges and widen the reading column. */
+.container:has(> article),
+.container:has(> .article-toc) {
+  box-sizing: border-box !important;
+  width: calc(100% - 60px) !important;
+  max-width: none !important;
+  margin-left: 30px !important;
+  margin-right: 30px !important;
+  padding: 48px 30px !important;
+}
+.container:has(> article) > article,
+.container:has(> .article-toc) > article {
+  width: min(100%, 1100px) !important;
+  max-width: 1100px !important;
+}
+@media (max-width: 760px) {
+  .container:has(> article),
+  .container:has(> .article-toc) {
+    width: calc(100% - 24px) !important;
+    margin-left: 12px !important;
+    margin-right: 12px !important;
+    padding: 30px 21px !important;
+  }
+}
