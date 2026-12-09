@@ -226,7 +226,7 @@ body:has(>.topline) .video-frame{border-radius:18px;box-shadow:0 24px 60px rgba(
   position: fixed !important;
   left: max(16px, calc((100vw - 1400px) / 2)) !important;
   top: 116px !important;
-  width: 205px !important;
+  width: 175px !important;
   max-height: calc(100vh - 140px) !important;
   margin: 0 !important;
   overflow-y: auto !important;
@@ -250,12 +250,12 @@ body:has(>.topline) .video-frame{border-radius:18px;box-shadow:0 24px 60px rgba(
 }
 @media (min-width: 1240px) and (max-width: 1399px) {
   .container:has(> .article-toc) > article {
-    width: min(100%, 840px) !important;
-    max-width: 840px !important;
+    width: min(100%, 820px) !important;
+    max-width: 820px !important;
   }
   .container:has(> .article-toc) > .article-toc {
     left: 12px !important;
-    width: 178px !important;
+    width: 140px !important;
   }
 }
 @media (max-width: 1239px) {
