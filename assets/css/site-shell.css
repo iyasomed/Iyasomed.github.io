@@ -345,3 +345,67 @@ body:has(>.topline) .video-frame{border-radius:18px;box-shadow:0 24px 60px rgba(
   }
   .article-toc__details:not([open]) .article-toc__title { margin-bottom: 0; }
 }
+
+
+/* Article TOC: floating rail outside the reading column */
+.container:has(> .article-toc) {
+  display: block !important;
+  max-width: 1320px !important;
+}
+.container:has(> .article-toc) > article {
+  display: block !important;
+  width: min(100%, 900px) !important;
+  max-width: 900px !important;
+  margin: 0 auto !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+.container:has(> .article-toc) > .article-toc {
+  position: fixed !important;
+  left: max(16px, calc((100vw - 1400px) / 2)) !important;
+  top: 116px !important;
+  width: 205px !important;
+  max-height: calc(100vh - 140px) !important;
+  overflow-y: auto !important;
+  z-index: 1000 !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+  background: rgba(248, 251, 252, .97) !important;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 26px rgba(16,45,77,.10) !important;
+}
+.article-toc__title { color: #173e5b !important; }
+.article-toc__item a,
+.article-toc__item a:visited { color: #315f79 !important; }
+.article-toc__item a:hover,
+.article-toc__item a[aria-current="location"] {
+  color: #0f5878 !important;
+  background: #e5f1f5 !important;
+  border-left-color: #2d829d !important;
+}
+@media (min-width: 901px) and (max-width: 1399px) {
+  .container:has(> .article-toc) > article {
+    width: min(100%, 840px) !important;
+    max-width: 840px !important;
+  }
+  .container:has(> .article-toc) > .article-toc {
+    left: 12px !important;
+    width: 178px !important;
+  }
+}
+@media (max-width: 900px) {
+  .container:has(> .article-toc) { display: block !important; }
+  .container:has(> .article-toc) > .article-toc {
+    position: static !important;
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: 230px !important;
+    margin: 0 0 26px !important;
+    overflow-y: auto !important;
+  }
+  .container:has(> .article-toc) > article {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+  }
+}
