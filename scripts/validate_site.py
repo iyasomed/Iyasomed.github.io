@@ -117,11 +117,10 @@ def main():
                 )
 
             article_match = re.search(
-                r"<article\\b[^>]*>([\\s\\S]*?)</article>", html, re.I
+                r"""<article\b[^>]*>([\s\S]*?)</article>""", html, re.I
             )
             toc_match = re.search(
-                r"<aside\\b[^>]*class=[\\\"'][^\\\"']*article-toc[^\\\"']*[\\\"'][^>]*>"
-                r"([\\s\\S]*?)</aside>",
+                r"""<aside\b[^>]*class=["'][^"']*article-toc[^"']*["'][^>]*>([\s\S]*?)</aside>""",
                 html,
                 re.I,
             )
@@ -130,10 +129,10 @@ def main():
             elif article_match:
                 article_html = article_match.group(1)
                 article_h2_ids = set(
-                    re.findall(r"<h2\\b[^>]*\\bid=[\\\"']([^\\\"']+)", article_html, re.I)
+                    re.findall(r"""<h2\b[^>]*\bid=["']([^"']+)""", article_html, re.I)
                 )
                 toc_targets = re.findall(
-                    r'href=[\\\"']#([^\\\"']+)', toc_match.group(1), re.I
+                    r"""href=["']#([^"']+)""", toc_match.group(1), re.I
                 )
                 invalid_targets = sorted(set(toc_targets) - article_h2_ids)
                 if invalid_targets:
