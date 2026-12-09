@@ -16,8 +16,11 @@ class HeadParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.canonical = None
+        self.h1_count = 0
 
     def handle_starttag(self, tag, attrs):
+        if tag.lower() == "h1":
+            self.h1_count += 1
         if tag.lower() != "link":
             return
         values = dict(attrs)
@@ -67,6 +70,8 @@ def main():
 
         parser = HeadParser()
         parser.feed(html)
+        if relative.startswith("articles/") and parser.h1_count != 1:
+            errors.append(f"Expected exactly one H1 in {relative}, found {parser.h1_count}")
         if not parser.canonical:
             errors.append(f"Missing canonical tag: {relative}")
         elif parser.canonical.rstrip("/") != url.rstrip("/"):
