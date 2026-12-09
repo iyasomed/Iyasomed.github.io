@@ -216,7 +216,7 @@ body:has(>.topline) .video-frame{border-radius:18px;box-shadow:0 24px 60px rgba(
    Shared sticky article table of contents
    Loaded by every article through assets/js/script.js
    ========================================================== */
-.container.has-article-toc {
+.container:has(> .article-toc) {
   display: grid;
   grid-template-columns: minmax(190px, 240px) minmax(0, 900px);
   align-items: start;
@@ -225,11 +225,11 @@ body:has(>.topline) .video-frame{border-radius:18px;box-shadow:0 24px 60px rgba(
   max-width: 1320px !important;
   padding: clamp(30px, 5vw, 72px) clamp(24px, 4vw, 64px) !important;
 }
-.container.has-article-toc > .article-toc {
+.container:has(> .article-toc) > .article-toc {
   grid-column: 1;
   grid-row: 1;
 }
-.container.has-article-toc > article {
+.container:has(> .article-toc) > article {
   grid-column: 2;
   grid-row: 1;
   min-width: 0;
@@ -287,15 +287,15 @@ body:has(>.topline) .video-frame{border-radius:18px;box-shadow:0 24px 60px rgba(
   border-left-color: #2d829d;
   background: #eaf4f7;
 }
-.container.has-article-toc article h2[id],
-.container.has-article-toc article h3[id] { scroll-margin-top: 112px; }
+.container:has(> .article-toc) article h2[id],
+.container:has(> .article-toc) article h3[id] { scroll-margin-top: 112px; }
 @media (max-width: 900px) {
-  .container.has-article-toc {
+  .container:has(> .article-toc) {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
-  .container.has-article-toc > .article-toc,
-  .container.has-article-toc > article {
+  .container:has(> .article-toc) > .article-toc,
+  .container:has(> .article-toc) > article {
     grid-column: 1;
     grid-row: auto;
   }
