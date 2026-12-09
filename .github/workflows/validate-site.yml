@@ -18,5 +18,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Validate sitemap and canonical URLs
+      - name: Validate HTML, sitemap, assets and CSS
         run: python scripts/validate_site.py
+      - name: Check shared JavaScript syntax
+        run: node --check assets/js/script.js
