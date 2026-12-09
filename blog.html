@@ -14,7 +14,19 @@
 <body>
 <header class="site-header"><div class="site-header-inner"><a class="site-brand" href="./" aria-label="IYASOCARE home"><span class="site-brand-mark">I</span><span><strong>IYASOCARE</strong><small>MOBILITY &amp; REHABILITATION</small></span></a><nav class="site-nav" aria-label="Main navigation"><a href="./">Home</a><a href="./blog.html">Blog</a><a href="https://www.iyasomed.com/products/">Products</a><a href="https://www.iyasomed.com/about-us/">About</a><a href="https://www.iyasomed.com/wheelchair-oem-odm/">OEM &amp; ODM</a><a href="https://www.iyasomed.com/services/">Services</a><a class="site-nav-cta" href="https://www.iyasomed.com/contact/">Contact</a></nav></div></header>
 <div class="breadcrumbs"><a href="./">Home</a> / <span>Blog &amp; Articles</span></div>
-<div class="container"><h1 style="color:#102d4d;margin:0 0 22px">IYASOCARE Blog &amp; Articles</h1>
+<main class="container blog-page">
+<section class="blog-hero" aria-labelledby="blog-title">
+  <p class="content-eyebrow">IYASOCARE KNOWLEDGE CENTER</p>
+  <h1 id="blog-title">Wheelchair &amp; Mobility Resources</h1>
+  <p class="blog-intro">Practical guides, product insights and mobility information to help wheelchair users, caregivers, healthcare professionals and distribution partners make informed decisions.</p>
+  <div class="blog-trust-line"><span>Product and mobility guides</span><span>Caregiver resources</span><span>Industry insights</span></div>
+</section>
+<section class="blog-library" aria-label="Browse articles">
+  <div class="blog-library-heading"><div><p class="content-eyebrow">THE LATEST FROM IYASOCARE</p><h2>Explore all articles</h2></div><p id="article-count" class="article-count" aria-live="polite">Browse the full library</p></div>
+  <label class="article-search-label" for="article-search">Search articles</label>
+  <div class="article-search-wrap"><input id="article-search" type="search" placeholder="Search wheelchair guides, models or mobility topics" autocomplete="off"><span class="search-symbol" aria-hidden="true">⌕</span></div>
+</section>
+<ul id="articles" class="article-list" aria-label="IYASOCARE articles">
   <ul id="articles" class="article-list">
        <li>
        <a href="articles/Travel-Friendly-Carbon-Fiber-Electric-Wheelchair-YSE139-with-Airline-Ready-Battery.html">Travel-Friendly Carbon Fiber Electric Wheelchair YSE139 with Airline-Ready Battery - Iyasocare</a>
@@ -352,14 +364,36 @@
       <p class="summary">Iyasocare is a trusted international wheelchair supplier offering electric wheelchairs, manual wheelchairs, children wheelchairs, stair climbing wheelchairs, standing wheelchairs, and more.</p>
     </li>
   </ul>
-
-  
-</div>
+<p id="article-empty" class="article-empty" hidden>No articles match your search. Try a different keyword.</p>
+</main>
 
 <div id="backToTop" onclick="window.scrollTo({ top:0, behavior:'smooth' });">&#8679;</div>
 
 <footer class="site-footer"><div class="site-footer-inner"><div class="site-footer-grid"><div><a class="site-footer-brand" href="./">IYASOCARE</a><p>Chongqing Iyasocare Medical Co., Ltd. focuses on the research, development, production and sales of wheelchairs and rehabilitation mobility equipment.</p></div><div><h2>Explore</h2><a href="./">Home</a><a href="./blog.html">Blog &amp; Articles</a><a href="https://www.iyasomed.com/products/">Products</a><a href="https://www.iyasomed.com/about-us/">About Us</a><a href="https://www.iyasomed.com/wheelchair-oem-odm/">OEM &amp; ODM</a><a href="https://www.iyasomed.com/services/">Services</a></div><div><h2>Contact</h2><a href="mailto:mdiyas@iyasocare.com">mdiyas@iyasocare.com</a><a href="tel:+8613618350425">+86 136 1835 0425</a><a href="https://www.iyasomed.com/contact/">Contact form</a><a href="https://www.iyasomed.com/">Official website: iyasomed.com</a></div></div><div class="site-copyright">© 2026 Chongqing Iyasocare Medical Co., Ltd. All rights reserved.</div></div></footer>
 
+<script>
+(function () {
+  var input = document.getElementById('article-search');
+  var list = document.getElementById('articles');
+  var count = document.getElementById('article-count');
+  var empty = document.getElementById('article-empty');
+  if (!input || !list || !count || !empty) return;
+  var items = Array.prototype.slice.call(list.querySelectorAll('li'));
+  function updateArticles() {
+    var query = input.value.trim().toLocaleLowerCase();
+    var visible = 0;
+    items.forEach(function (item) {
+      var matches = !query || item.textContent.toLocaleLowerCase().indexOf(query) !== -1;
+      item.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    count.textContent = query ? visible + ' of ' + items.length + ' articles' : items.length + ' articles';
+    empty.hidden = visible !== 0;
+  }
+  input.addEventListener('input', updateArticles);
+  updateArticles();
+}());
+</script>
 <script src="assets/js/script.js"></script>
 </body>
 </html>
