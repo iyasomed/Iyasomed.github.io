@@ -41,7 +41,7 @@ def main():
         updated = HEADER_RE.sub(lambda _: expected, original, count=1)
         updated = FOOTER_RE.sub(lambda _: expected_footer, updated, count=1)
 
-        if HEADER_RE.search(updated) or FOOTER_RE.search(updated):
+        if len(HEADER_RE.findall(updated)) != 1 or len(FOOTER_RE.findall(updated)) != 1:
             errors.append(f"{page.relative_to(ROOT)}: multiple shared shell blocks found")
             continue
         if updated != original:
