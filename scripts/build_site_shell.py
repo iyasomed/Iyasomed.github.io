@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build static pages from the shared article layout without changing page content.
+"""Generate static pages from content-only article sources and shared shell files.
 
-Article-specific metadata, breadcrumb text, TOC entries, and article markup remain
-in each article file. The shared template owns the document/body structure and
-the shared header/footer. Output stays plain HTML for GitHub Pages and crawlers.
+Article sources live in content/articles and contain only SEO head metadata,
+breadcrumbs, TOC, article content and article-specific body-tail scripts.
+Public HTML remains at the original articles/*.html URLs.
 """
 from pathlib import Path
 import re
@@ -12,13 +12,12 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 INCLUDES = ROOT / "includes"
 TEMPLATE_PATH = ROOT / "templates" / "article.html"
+SOURCES = ROOT / "content" / "articles"
 HEADER = (INCLUDES / "header.html").read_text(encoding="utf-8").rstrip()
 FOOTER = (INCLUDES / "footer.html").read_text(encoding="utf-8").rstrip()
 TEMPLATE = TEMPLATE_PATH.read_text(encoding="utf-8")
 HEADER_RE = re.compile(r'<header class="site-header">[\s\S]*?</header>', re.I)
 FOOTER_RE = re.compile(r'<footer class="site-footer">[\s\S]*?</footer>', re.I)
-DOCTYPE_RE = re.compile(r'<!doctype html\s*>', re.I)
-HTML_OPEN_RE = re.compile(r'<html\b[^>]*>', re.I)
 HEAD_RE = re.compile(r'<head\b[^>]*>([\s\S]*?)</head\s*>', re.I)
 BODY_OPEN_RE = re.compile(r'<body\b[^>]*>', re.I)
 BODY_CLOSE_RE = re.compile(r'</body\s*>', re.I)
@@ -26,8 +25,11 @@ BREADCRUMBS_RE = re.compile(r'<div\b[^>]*class=["\'][^"\']*breadcrumbs[^"\']*["\
 TOC_RE = re.compile(r'<aside\b[^>]*class=["\'][^"\']*article-toc[^"\']*["\'][^>]*>[\s\S]*?</aside>', re.I)
 ARTICLE_RE = re.compile(r'<article\b[^>]*>[\s\S]*?</article>', re.I)
 CONTAINER_OPEN_RE = re.compile(r'<div\b[^>]*class=["\'][^"\']*container[^"\']*["\'][^>]*>', re.I)
-CONTAINER_CLOSE_RE = re.compile(r'</div\s*>(?=\s*(?:<div\s+id=["\']backToTop|<footer\b))', re.I)
+CONTAINER_CLOSE_RE = re.compile(r'</div\s*>(?=\s*(?:<div\s+id=["\']backToTop|$))', re.I)
 BACK_TO_TOP_RE = re.compile(r'<div\s+id=["\']backToTop["\'][\s\S]*?</div>', re.I)
+DOCTYPE = "<!doctype html>"
+HTML_OPEN = '<html lang="en">'
+BODY_OPEN = "<body>"
 
 
 def replace_slots(template, values):
@@ -39,58 +41,50 @@ def replace_slots(template, values):
     return template
 
 
-def render_article(page, original, relative_root):
-    def required(pattern, label, source=original):
-        match = pattern.search(source)
-        if not match:
-            raise ValueError(f"missing {label}")
-        return match
-
-    doctype = required(DOCTYPE_RE, "doctype").group(0)
-    html_open = required(HTML_OPEN_RE, "html opening tag").group(0)
-    head = required(HEAD_RE, "head section").group(1)
-    body_open = required(BODY_OPEN_RE, "body opening tag").group(0)
-    article_match = required(ARTICLE_RE, "article element")
-    toc_match = required(TOC_RE, "article TOC")
-    container_open_match = required(CONTAINER_OPEN_RE, "article container")
-
+def render_article(page, source, relative_root):
+    head_match = HEAD_RE.search(source)
+    if not head_match:
+        raise ValueError("missing SEO head metadata in content source")
+    fragment = source[head_match.end():]
+    breadcrumbs_match = BREADCRUMBS_RE.search(fragment)
+    toc_match = TOC_RE.search(fragment)
+    article_match = ARTICLE_RE.search(fragment)
+    container_open_match = CONTAINER_OPEN_RE.search(fragment)
+    if not (toc_match and article_match and container_open_match):
+        raise ValueError("missing article container, static TOC or article body")
     if not (container_open_match.end() <= toc_match.start() < toc_match.end()
             <= article_match.start() < article_match.end()):
         raise ValueError("expected TOC and article inside the article container")
-
-    close_matches = list(CONTAINER_CLOSE_RE.finditer(original, article_match.end()))
+    close_matches = list(CONTAINER_CLOSE_RE.finditer(fragment, article_match.end()))
     if not close_matches:
         raise ValueError("cannot locate article container closing tag")
     container_close_match = close_matches[0]
-
-    breadcrumbs_match = BREADCRUMBS_RE.search(original)
     if breadcrumbs_match and breadcrumbs_match.start() > container_open_match.start():
         raise ValueError("breadcrumbs must precede the article container")
-
-    footer_match = required(FOOTER_RE, "site footer")
-    if footer_match.start() < container_close_match.end():
-        raise ValueError("site footer appears before article container ends")
-    back_match = BACK_TO_TOP_RE.search(original, container_close_match.end(), footer_match.start())
-    body_close_match = required(BODY_CLOSE_RE, "body closing tag")
-
+    back_match = BACK_TO_TOP_RE.search(fragment, container_close_match.end())
     container_inner_start = container_open_match.end()
+    tail_start = back_match.end() if back_match else container_close_match.end()
+    tail = fragment[tail_start:].strip()
+    if re.search(r'<script\b[^>]*src=["\'][^"\']*assets/js/script\.js', tail, re.I):
+        raise ValueError("shared site JavaScript must not be duplicated in article source")
     values = {
-        "DOCTYPE": doctype,
-        "HTML_OPEN": html_open,
-        "HEAD_CONTENT": head.strip(),
-        "BODY_OPEN": body_open,
+        "DOCTYPE": DOCTYPE,
+        "HTML_OPEN": HTML_OPEN,
+        "HEAD_CONTENT": head_match.group(1).strip(),
+        "BODY_OPEN": BODY_OPEN,
         "HEADER": HEADER.replace("{{ROOT}}", relative_root),
         "BREADCRUMBS": breadcrumbs_match.group(0) if breadcrumbs_match else "",
         "CONTAINER_OPEN": container_open_match.group(0),
-        "CONTAINER_BEFORE_TOC": original[container_inner_start:toc_match.start()],
+        "CONTAINER_BEFORE_TOC": fragment[container_inner_start:toc_match.start()],
         "TOC": toc_match.group(0),
-        "CONTAINER_BETWEEN_TOC_ARTICLE": original[toc_match.end():article_match.start()],
+        "CONTAINER_BETWEEN_TOC_ARTICLE": fragment[toc_match.end():article_match.start()],
         "ARTICLE": article_match.group(0),
-        "CONTAINER_AFTER_ARTICLE": original[article_match.end():container_close_match.start()],
+        "CONTAINER_AFTER_ARTICLE": fragment[article_match.end():container_close_match.start()],
         "CONTAINER_CLOSE": container_close_match.group(0),
         "BACK_TO_TOP": back_match.group(0) if back_match else "",
         "FOOTER": FOOTER.replace("{{ROOT}}", relative_root),
-        "BODY_TAIL": original[footer_match.end():body_close_match.start()].strip(),
+        "BODY_TAIL": tail,
+        "ROOT": relative_root,
     }
     return replace_slots(TEMPLATE, values)
 
@@ -118,39 +112,45 @@ def update_non_article_shell(original, relative_root):
 
 
 def main():
+    from migrate_article_sources import migrate_all
+    migrate_all()
     changed, skipped, errors = [], [], []
-    for page in sorted(ROOT.rglob("*.html")):
-        relative_path = page.relative_to(ROOT)
-        if any(part.startswith(".") for part in relative_path.parts):
-            continue
-        if relative_path.parts[0] in {"includes", "templates"} or page == ROOT / "404.html":
-            continue
-
-        original = page.read_text(encoding="utf-8")
-        relative_root = "../" if page.parent != ROOT else "./"
+    for source in sorted(SOURCES.glob("*.html")):
+        page = ROOT / "articles" / source.name
+        relative_root = "../"
         try:
-            if relative_path.parts[0] == "articles":
-                updated = render_article(page, original, relative_root)
-            else:
-                if not HEADER_RE.search(original) and not FOOTER_RE.search(original):
-                    skipped.append(relative_path.as_posix())
-                    continue
-                updated = update_non_article_shell(original, relative_root)
-        except ValueError as exc:
-            errors.append(f"{relative_path}: {exc}")
+            updated = render_article(page, source.read_text(encoding="utf-8"), relative_root)
+        except (OSError, ValueError) as exc:
+            errors.append(f"{source.relative_to(ROOT)}: {exc}")
             continue
-
+        original = page.read_text(encoding="utf-8") if page.exists() else ""
         if updated != original:
             page.write_text(updated, encoding="utf-8", newline="\n")
-            changed.append(relative_path.as_posix())
+            changed.append(page.relative_to(ROOT).as_posix())
+
+    for page in sorted(ROOT.glob("*.html")):
+        if page.name == "404.html":
+            continue
+        original = page.read_text(encoding="utf-8")
+        if not HEADER_RE.search(original) and not FOOTER_RE.search(original):
+            skipped.append(page.name)
+            continue
+        try:
+            updated = update_non_article_shell(original, "./")
+        except ValueError as exc:
+            errors.append(f"{page.name}: {exc}")
+            continue
+        if updated != original:
+            page.write_text(updated, encoding="utf-8", newline="\n")
+            changed.append(page.name)
 
     if errors:
         for error in errors:
             print("ERROR: " + error)
         return 1
-    print(f"Shared article template and site shell generated for {len(changed)} page(s).")
+    print(f"Generated shared-shell HTML for {len(changed)} page(s).")
     if skipped:
-        print(f"Skipped {len(skipped)} HTML file(s) without the shared shell: {len(skipped)}")
+        print(f"Skipped {len(skipped)} non-shell page(s).")
     return 0
 
 
