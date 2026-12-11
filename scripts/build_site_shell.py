@@ -14,6 +14,8 @@ HEADER = (INCLUDES / "header.html").read_text(encoding="utf-8").rstrip()
 FOOTER = (INCLUDES / "footer.html").read_text(encoding="utf-8").rstrip()
 HEADER_RE = re.compile(r'<header class="site-header">[\s\S]*?</header>')
 FOOTER_RE = re.compile(r'<footer class="site-footer">[\s\S]*?</footer>')
+BODY_OPEN_RE = re.compile(r'<body\b[^>]*>', re.I)
+BODY_CLOSE_RE = re.compile(r'</body\s*>', re.I)
 
 
 def main():
@@ -21,18 +23,17 @@ def main():
     skipped = []
     errors = []
     for page in sorted(ROOT.rglob("*.html")):
-        if any(part.startswith(".") for part in page.relative_to(ROOT).parts):
+        relative_path = page.relative_to(ROOT)
+        if any(part.startswith(".") for part in relative_path.parts):
             continue
-        if page == ROOT / "404.html":
+        if relative_path.parts[0] == "includes" or page == ROOT / "404.html":
             continue
+
         original = page.read_text(encoding="utf-8")
         has_header = bool(HEADER_RE.search(original))
         has_footer = bool(FOOTER_RE.search(original))
         if not has_header and not has_footer:
-            skipped.append(page.relative_to(ROOT).as_posix())
-            continue
-        if has_header != has_footer:
-            errors.append(f"{page.relative_to(ROOT)}: header/footer pair is incomplete")
+            skipped.append(relative_path.as_posix())
             continue
 
         relative_root = "../" if page.parent != ROOT else "./"
@@ -41,12 +42,27 @@ def main():
         updated = HEADER_RE.sub(lambda _: expected, original, count=1)
         updated = FOOTER_RE.sub(lambda _: expected_footer, updated, count=1)
 
+        if not has_header:
+            updated, inserted = BODY_OPEN_RE.subn(
+                lambda match: match.group(0) + "\n" + expected, updated, count=1
+            )
+            if not inserted:
+                errors.append(f"{relative_path}: cannot locate body start for shared header")
+                continue
+        if not has_footer:
+            updated, inserted = BODY_CLOSE_RE.subn(
+                lambda match: expected_footer + "\n" + match.group(0), updated, count=1
+            )
+            if not inserted:
+                errors.append(f"{relative_path}: cannot locate body end for shared footer")
+                continue
+
         if len(HEADER_RE.findall(updated)) != 1 or len(FOOTER_RE.findall(updated)) != 1:
-            errors.append(f"{page.relative_to(ROOT)}: multiple shared shell blocks found")
+            errors.append(f"{relative_path}: expected exactly one shared header and footer")
             continue
         if updated != original:
             page.write_text(updated, encoding="utf-8", newline="\n")
-            changed.append(page.relative_to(ROOT).as_posix())
+            changed.append(relative_path.as_posix())
 
     if errors:
         for error in errors:
