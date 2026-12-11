@@ -10,8 +10,15 @@
   var count = document.getElementById('article-count');
   var empty = document.getElementById('article-empty');
   var pagination = document.getElementById('article-pagination');
+  var backToTop = document.getElementById('backToTop');
 
   if (!input || !list || !count || !empty || !pagination) return;
+
+  if (backToTop) {
+    backToTop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 
   var items = Array.prototype.slice.call(list.querySelectorAll('li'));
   var filteredItems = items.slice();
