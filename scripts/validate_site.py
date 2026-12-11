@@ -186,11 +186,11 @@ def main():
             errors.append("Content sources without sitemap URLs: " + ", ".join(orphan_sources))
     for source_path in source_files:
         source = source_path.read_text(encoding="utf-8")
-        if re.search(r"<!doctype\\s+html|<html\\b|<body\\b|<header\\b|<footer\\b", source, re.I):
+        if re.search(r"<!doctype\s+html|<html\b|<body\b|<header\b|<footer\b", source, re.I):
             errors.append(f"Article source contains shared page-shell markup: {source_path.relative_to(ROOT)}")
-        if not re.search(r"<head\\b[\\s\\S]*?</head\\s*>", source, re.I):
+        if not re.search(r"<head\b[\s\S]*?</head\s*>", source, re.I):
             errors.append(f"Article source is missing SEO metadata head: {source_path.relative_to(ROOT)}")
-        if not re.search(r"<article\\b", source, re.I) or not re.search(r'class=["'][^"']*article-toc', source, re.I):
+        if not re.search(r"<article\b", source, re.I) or not re.search(r"class=[^>]*article-toc", source, re.I):
             errors.append(f"Article source is missing its article body or TOC: {source_path.relative_to(ROOT)}")
 
     for css_path in (ROOT / "assets" / "css").glob("*.css"):
