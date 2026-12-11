@@ -11,12 +11,12 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 ARTICLES = ROOT / "articles"
 SOURCES = ROOT / "content" / "articles"
-HEAD = re.compile(r"<head\\b[^>]*>([\\s\\S]*?)</head\\s*>", re.I)
-BODY_OPEN = re.compile(r"<body\\b[^>]*>", re.I)
-BODY_CLOSE = re.compile(r"</body\\s*>", re.I)
-HEADER = re.compile(r'<header class="site-header">[\\s\\S]*?</header>', re.I)
-FOOTER = re.compile(r'<footer class="site-footer">[\\s\\S]*?</footer>', re.I)
-SHARED_SCRIPT = re.compile(r'<script\\b(?=[^>]*src=[\\"\'][^\\"\']*assets/js/script\\.js(?:[?#][^\\"\']*)?[\\"\'])[^>]*>\\s*</script\\s*>', re.I)
+HEAD = re.compile(r"<head\b[^>]*>([\s\S]*?)</head\s*>", re.I)
+BODY_OPEN = re.compile(r"<body\b[^>]*>", re.I)
+BODY_CLOSE = re.compile(r"</body\s*>", re.I)
+HEADER = re.compile(r'<header class="site-header">[\s\S]*?</header>', re.I)
+FOOTER = re.compile(r'<footer class="site-footer">[\s\S]*?</footer>', re.I)
+SHARED_SCRIPT = re.compile(r'<script\b(?=[^>]*src=[\"\'][^\"\']*assets/js/script\.js(?:[?#][^\"\']*)?[\"\'])[^>]*>\s*</script\s*>', re.I)
 
 
 def migrate_one(page):
@@ -39,10 +39,10 @@ def migrate_one(page):
     fragment = html[body.end():header.start()] + html[header.end():footer.start()] + html[footer.end():body_end.start()]
     fragment = SHARED_SCRIPT.sub("", fragment)
     fragment = fragment.strip()
-    if not re.search(r"<article\\b", fragment, re.I) or not re.search(r'class=[\\"\'][^\\"\']*article-toc', fragment, re.I):
+    if not re.search(r"<article\b", fragment, re.I) or not re.search(r'class=[\"\'][^\"\']*article-toc', fragment, re.I):
         raise ValueError(f"{page.relative_to(ROOT)}: article or static TOC missing")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text("<head>\\n" + head.group(1).strip() + "\\n</head>\\n" + fragment + "\\n", encoding="utf-8", newline="\\n")
+    target.write_text("<head>\n" + head.group(1).strip() + "\n</head>\n" + fragment + "\n", encoding="utf-8", newline="\n")
     return "migrated"
 
 
