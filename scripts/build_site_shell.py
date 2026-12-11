@@ -15,19 +15,19 @@ TEMPLATE_PATH = ROOT / "templates" / "article.html"
 HEADER = (INCLUDES / "header.html").read_text(encoding="utf-8").rstrip()
 FOOTER = (INCLUDES / "footer.html").read_text(encoding="utf-8").rstrip()
 TEMPLATE = TEMPLATE_PATH.read_text(encoding="utf-8")
-HEADER_RE = re.compile(r'<header class="site-header">[\\s\\S]*?</header>', re.I)
-FOOTER_RE = re.compile(r'<footer class="site-footer">[\\s\\S]*?</footer>', re.I)
-DOCTYPE_RE = re.compile(r'<!doctype html\\s*>', re.I)
-HTML_OPEN_RE = re.compile(r'<html\\b[^>]*>', re.I)
-HEAD_RE = re.compile(r'<head\\b[^>]*>([\\s\\S]*?)</head\\s*>', re.I)
-BODY_OPEN_RE = re.compile(r'<body\\b[^>]*>', re.I)
-BODY_CLOSE_RE = re.compile(r'</body\\s*>', re.I)
-BREADCRUMBS_RE = re.compile(r'<div\\b[^>]*class=["\\'][^"\\']*breadcrumbs[^"\\']*["\\'][^>]*>[\\s\\S]*?</div>', re.I)
-TOC_RE = re.compile(r'<aside\\b[^>]*class=["\\'][^"\\']*article-toc[^"\\']*["\\'][^>]*>[\\s\\S]*?</aside>', re.I)
-ARTICLE_RE = re.compile(r'<article\\b[^>]*>[\\s\\S]*?</article>', re.I)
-CONTAINER_OPEN_RE = re.compile(r'<div\\b[^>]*class=["\\'][^"\\']*container[^"\\']*["\\'][^>]*>', re.I)
-CONTAINER_CLOSE_RE = re.compile(r'</div\\s*>(?=\\s*(?:<div\\s+id=["\\']backToTop|<footer\\b))', re.I)
-BACK_TO_TOP_RE = re.compile(r'<div\\s+id=["\\']backToTop["\\'][\\s\\S]*?</div>', re.I)
+HEADER_RE = re.compile(r'<header class="site-header">[\s\S]*?</header>', re.I)
+FOOTER_RE = re.compile(r'<footer class="site-footer">[\s\S]*?</footer>', re.I)
+DOCTYPE_RE = re.compile(r'<!doctype html\s*>', re.I)
+HTML_OPEN_RE = re.compile(r'<html\b[^>]*>', re.I)
+HEAD_RE = re.compile(r'<head\b[^>]*>([\s\S]*?)</head\s*>', re.I)
+BODY_OPEN_RE = re.compile(r'<body\b[^>]*>', re.I)
+BODY_CLOSE_RE = re.compile(r'</body\s*>', re.I)
+BREADCRUMBS_RE = re.compile(r'<div\b[^>]*class=["\'][^"\']*breadcrumbs[^"\']*["\'][^>]*>[\s\S]*?</div>', re.I)
+TOC_RE = re.compile(r'<aside\b[^>]*class=["\'][^"\']*article-toc[^"\']*["\'][^>]*>[\s\S]*?</aside>', re.I)
+ARTICLE_RE = re.compile(r'<article\b[^>]*>[\s\S]*?</article>', re.I)
+CONTAINER_OPEN_RE = re.compile(r'<div\b[^>]*class=["\'][^"\']*container[^"\']*["\'][^>]*>', re.I)
+CONTAINER_CLOSE_RE = re.compile(r'</div\s*>(?=\s*(?:<div\s+id=["\']backToTop|<footer\b))', re.I)
+BACK_TO_TOP_RE = re.compile(r'<div\s+id=["\']backToTop["\'][\s\S]*?</div>', re.I)
 
 
 def replace_slots(template, values):
@@ -102,13 +102,13 @@ def update_non_article_shell(original, relative_root):
     updated = FOOTER_RE.sub(lambda _: expected_footer, updated, count=1)
     if not HEADER_RE.search(updated):
         updated, count = BODY_OPEN_RE.subn(
-            lambda match: match.group(0) + "\\n" + expected_header, updated, count=1
+            lambda match: match.group(0) + "\n" + expected_header, updated, count=1
         )
         if not count:
             raise ValueError("cannot locate body start for shared header")
     if not FOOTER_RE.search(updated):
         updated, count = BODY_CLOSE_RE.subn(
-            lambda match: expected_footer + "\\n" + match.group(0), updated, count=1
+            lambda match: expected_footer + "\n" + match.group(0), updated, count=1
         )
         if not count:
             raise ValueError("cannot locate body end for shared footer")
@@ -141,7 +141,7 @@ def main():
             continue
 
         if updated != original:
-            page.write_text(updated, encoding="utf-8", newline="\\n")
+            page.write_text(updated, encoding="utf-8", newline="\n")
             changed.append(relative_path.as_posix())
 
     if errors:
