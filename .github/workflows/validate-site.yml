@@ -18,19 +18,19 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Generate shared header and footer
+      - name: Separate article sources and generate shared shell
         run: python scripts/build_site_shell.py
-      - name: Commit generated static pages
+      - name: Commit separated sources and generated static pages
         if: github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html blog.html articles/*.html
+          git add content/articles/*.html articles/*.html index.html blog.html
           if ! git diff --cached --quiet; then
-            git commit -m "chore: sync shared header and footer"
+            git commit -m "chore: separate article sources from shared page shell"
             git push
           fi
-      - name: Validate HTML, sitemap, assets and CSS
+      - name: Validate HTML, SEO metadata, sitemap, assets and CSS
         run: python scripts/validate_site.py
       - name: Check shared JavaScript syntax
         run: node --check assets/js/script.js
