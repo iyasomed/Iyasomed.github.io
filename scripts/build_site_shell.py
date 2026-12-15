@@ -8,7 +8,7 @@ Public HTML remains at the original articles/*.html URLs.
 from pathlib import Path
 import re
 import sys
-from html import escape
+from html import escape, unescape
 
 ROOT = Path(__file__).resolve().parents[1]
 INCLUDES = ROOT / "includes"
@@ -42,6 +42,16 @@ def replace_slots(template, values):
     return template
 
 
+def article_title(page_name):
+    source_path = SOURCES / page_name
+    source = source_path.read_text(encoding="utf-8")
+    match = re.search(r"<h1\\b[^>]*>([\\s\\S]*?)</h1>", source, re.I)
+    if not match:
+        return page_name.rsplit(".", 1)[0].replace("-", " ").title()
+    title = re.sub(r"<[^>]+>", "", match.group(1))
+    return unescape(re.sub(r"\\s+", " ", title)).strip()
+
+
 def article_pagination(page_name, ordered_pages):
     try:
         index = ordered_pages.index(page_name)
@@ -49,15 +59,25 @@ def article_pagination(page_name, ordered_pages):
         return ""
     previous_page = ordered_pages[index + 1] if index + 1 < len(ordered_pages) else None
     next_page = ordered_pages[index - 1] if index > 0 else None
-    previous_link = f'<a href="{escape(previous_page, quote=True)}">← Previous Article</a>' if previous_page else ""
-    next_link = f'<a href="{escape(next_page, quote=True)}">Next Article →</a>' if next_page else ""
-    return (
-        '<nav class="article-pagination" aria-label="Article navigation" '
-        'style="display:flex;justify-content:space-between;gap:16px;margin:36px 0 24px;'
-        'padding-top:20px;border-top:1px solid #e5e7eb;">'
-        f'{previous_link}{next_link}</nav>'
-    )
 
+    def item(label, target, alignment):
+        if not target:
+            return '<div class="article-pagination__item article-pagination__item--empty"></div>'
+        title = escape(article_title(target))
+        href = escape(target, quote=True)
+        return (
+            f'<div class="article-pagination__item article-pagination__item--{alignment}">'
+            f'<span class="article-pagination__label">{label}</span>'
+            f'<a class="article-pagination__title" href="{href}">{title}</a>'
+            '</div>'
+        )
+
+    return (
+        '<nav class="article-pagination" aria-label="Article navigation">'
+        f'{item("← Previous Article", previous_page, "previous")}'
+        f'{item("Next Article →", next_page, "next")}'
+        '</nav>'
+    )
 
 def render_article(page, source, relative_root, article_nav):
     head_match = HEAD_RE.search(source)
