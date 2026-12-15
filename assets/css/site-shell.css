@@ -400,3 +400,31 @@ body .container:has(> .article-toc) > article > h2#intro {
   .article-pagination__item{align-items:baseline;flex-direction:row;gap:7px}
   .article-pagination__item--next{justify-content:flex-end;text-align:right}
 }
+
+
+/* Article breadcrumbs: use the same white canvas as the article content. */
+body .breadcrumbs{
+  box-sizing:border-box;
+  width:calc(100vw - 60px);
+  max-width:none;
+  margin:28px 30px 0 !important;
+  padding:26px 30px 12px !important;
+  background:#fff !important;
+  color:#71869a;
+  border:1px solid #e7edf1;
+  border-bottom:0;
+  border-radius:20px 20px 0 0;
+}
+body .container:has(> .article-toc){
+  margin-top:0 !important;
+  border-top:0 !important;
+  border-radius:0 0 20px 20px !important;
+}
+@media(max-width:760px){
+  body .breadcrumbs{
+    width:calc(100vw - 24px);
+    margin:18px 12px 0 !important;
+    padding:20px 21px 10px !important;
+    border-radius:14px 14px 0 0;
+  }
+}
