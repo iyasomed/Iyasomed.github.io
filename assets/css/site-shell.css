@@ -400,3 +400,11 @@ body .container:has(> .article-toc) > article > h2#intro {
   .article-pagination__item{align-items:baseline;flex-direction:row;gap:7px}
   .article-pagination__item--next{justify-content:flex-end;text-align:right}
 }
+
+
+/* Article pages: remove the white card so the reading area blends into the page background. */
+body .container:has(> .article-toc) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
