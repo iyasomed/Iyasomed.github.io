@@ -408,3 +408,7 @@ body .container:has(> .article-toc) {
   border: 0 !important;
   box-shadow: none !important;
 }
+
+
+/* Article pages: soften the overall canvas to a very light gray. */
+body:has(.article-toc) { background: #f8fafb !important; }
