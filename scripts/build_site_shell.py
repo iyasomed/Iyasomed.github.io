@@ -8,6 +8,7 @@ Public HTML remains at the original articles/*.html URLs.
 from pathlib import Path
 import re
 import sys
+from html import escape
 
 ROOT = Path(__file__).resolve().parents[1]
 INCLUDES = ROOT / "includes"
@@ -41,7 +42,24 @@ def replace_slots(template, values):
     return template
 
 
-def render_article(page, source, relative_root):
+def article_pagination(page_name, ordered_pages):
+    try:
+        index = ordered_pages.index(page_name)
+    except ValueError:
+        return ""
+    previous_page = ordered_pages[index + 1] if index + 1 < len(ordered_pages) else None
+    next_page = ordered_pages[index - 1] if index > 0 else None
+    previous_link = f'<a href="{escape(previous_page, quote=True)}">← Previous Article</a>' if previous_page else ""
+    next_link = f'<a href="{escape(next_page, quote=True)}">Next Article →</a>' if next_page else ""
+    return (
+        '<nav class="article-pagination" aria-label="Article navigation" '
+        'style="display:flex;justify-content:space-between;gap:16px;margin:36px 0 24px;'
+        'padding-top:20px;border-top:1px solid #e5e7eb;">'
+        f'{previous_link}{next_link}</nav>'
+    )
+
+
+def render_article(page, source, relative_root, article_nav):
     head_match = HEAD_RE.search(source)
     if not head_match:
         raise ValueError("missing SEO head metadata in content source")
@@ -79,6 +97,7 @@ def render_article(page, source, relative_root):
         "TOC": toc_match.group(0),
         "CONTAINER_BETWEEN_TOC_ARTICLE": fragment[toc_match.end():article_match.start()],
         "ARTICLE": article_match.group(0),
+        "ARTICLE_NAV": article_nav,
         "CONTAINER_AFTER_ARTICLE": fragment[article_match.end():container_close_match.start()],
         "CONTAINER_CLOSE": container_close_match.group(0),
         "BACK_TO_TOP": back_match.group(0) if back_match else "",
@@ -115,11 +134,14 @@ def main():
     from migrate_article_sources import migrate_all
     migrate_all()
     changed, skipped, errors = [], [], []
+    blog_html = (ROOT / "blog.html").read_text(encoding="utf-8")
+    ordered_pages = re.findall(r"""href=["'](?:\./)?articles/([^"']+\.html)["']""", blog_html, re.I)
+    ordered_pages = list(dict.fromkeys(ordered_pages))
     for source in sorted(SOURCES.glob("*.html")):
         page = ROOT / "articles" / source.name
         relative_root = "../"
         try:
-            updated = render_article(page, source.read_text(encoding="utf-8"), relative_root)
+            updated = render_article(page, source.read_text(encoding="utf-8"), relative_root, article_pagination(source.name, ordered_pages))
         except (OSError, ValueError) as exc:
             errors.append(f"{source.relative_to(ROOT)}: {exc}")
             continue
