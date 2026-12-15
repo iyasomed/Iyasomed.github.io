@@ -412,3 +412,10 @@ body .container:has(> .article-toc) {
 
 /* Article pages: soften the overall canvas to a very light gray. */
 body:has(.article-toc) { background: #f8fafb !important; }
+
+
+/* Article reading text: use absolute black for maximum contrast. */
+body:has(.article-toc) .container > article,
+body:has(.article-toc) .container > article * {
+  color: #000000 !important;
+}
