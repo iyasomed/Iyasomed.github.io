@@ -345,3 +345,13 @@ body .container:has(> .article-toc) > article > h2#intro {
     max-width: 100% !important;
   }
 }
+
+/* Article navigation: aligned with the article text column */
+.article-pagination{display:flex;justify-content:space-between;align-items:flex-start;gap:28px;width:100%;max-width:780px;margin:34px auto 8px;padding-top:22px;border-top:1px solid var(--content-line)}
+.article-pagination__item{display:flex;flex:1 1 0;min-width:0;flex-direction:column;gap:5px}
+.article-pagination__item--next{text-align:right;align-items:flex-end}
+.article-pagination__label{color:#687d8e;font-size:13px;font-weight:700;line-height:1.5}
+.article-pagination__title{color:#155b83!important;font-size:15px;font-weight:700;line-height:1.55;text-decoration:none!important;overflow-wrap:anywhere}
+.article-pagination__title:hover{color:#0c4668!important;text-decoration:underline!important}
+@media(max-width:600px){.article-pagination{gap:16px}.article-pagination__label{font-size:12px}.article-pagination__title{font-size:14px}}
+
