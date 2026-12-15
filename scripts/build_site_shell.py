@@ -60,22 +60,22 @@ def article_pagination(page_name, ordered_pages):
     previous_page = ordered_pages[index + 1] if index + 1 < len(ordered_pages) else None
     next_page = ordered_pages[index - 1] if index > 0 else None
 
-    def item(arrow, target, alignment):
+    def item(label, target, alignment):
         if not target:
             return '<div class="article-pagination__item article-pagination__item--empty"></div>'
         title = escape(article_title(target))
         href = escape(target, quote=True)
         return (
             f'<div class="article-pagination__item article-pagination__item--{alignment}">'
-            f'<span class="article-pagination__arrow" aria-hidden="true">{arrow}</span>'
+            f'<span class="article-pagination__label">{label}</span>'
             f'<a class="article-pagination__title" href="{href}">{title}</a>'
             '</div>'
         )
 
     return (
         '<nav class="article-pagination" aria-label="Article navigation">'
-        f'{item("←", previous_page, "previous")}'
-        f'{item("→", next_page, "next")}'
+        f'{item("Previous Article", previous_page, "previous")}'
+        f'{item("Next Article", next_page, "next")}'
         '</nav>'
     )
 
