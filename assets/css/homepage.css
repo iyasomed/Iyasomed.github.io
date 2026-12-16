@@ -14,3 +14,144 @@ footer{background:#0a2039;color:#d2dfeb;padding:34px 0 22px;font-size:13px}.foot
 @media(max-width:560px){.hero{padding:60px 0}.section{padding:54px 0}.product-grid,.insights-grid{grid-template-columns:1fr}.factory-grid{grid-template-columns:1fr 1fr}.oem-list{grid-template-columns:1fr}.contact-panel{align-items:flex-start;flex-direction:column}.foot-grid{grid-template-columns:1fr}.brand-name{font-size:19px}}
 
 .video-section{background:var(--pale);padding:58px 0 64px}.video-wrap{max-width:920px;margin:0 auto}.video-heading{text-align:center;max-width:760px;margin:0 auto 24px}.video-heading .intro{margin:0 auto}.video-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#0b2038;box-shadow:0 18px 42px rgba(16,45,77,.16)}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.video-note{text-align:center;color:var(--muted);font-size:13px;margin:13px 0 0}.video-link{font-weight:700;text-decoration:none}
+
+
+/* ==========================================================
+   IYASOCARE homepage readability and contrast refinement
+   Keep the existing layout, imagery and brand direction.
+   ========================================================== */
+:root{
+  --teal:#087b78;
+  --muted:#4d6174;
+}
+body:has(>.topline){
+  font-size:17px;
+  line-height:1.78;
+  color:#18334b;
+}
+body:has(>.topline) .topline{
+  font-size:13px;
+  line-height:1.6;
+}
+body:has(>.topline) .topline a{
+  color:#fff;
+  text-decoration:underline;
+  text-decoration-color:rgba(255,255,255,.55);
+  text-underline-offset:3px;
+}
+body:has(>.topline) .eyebrow,
+body:has(>.topline) .kicker{
+  color:#087b78;
+  font-size:13px;
+  letter-spacing:1.6px;
+}
+body:has(>.topline) .hero .eyebrow,
+body:has(>.topline) .oem .kicker{
+  color:#b9f1e8;
+}
+body:has(>.topline) .hero p,
+body:has(>.topline) .oem .intro{
+  color:#edf5fb;
+}
+body:has(>.topline) .hero-card .stat span{
+  color:#f0f6fb;
+  font-size:14px;
+  line-height:1.55;
+}
+body:has(>.topline) .intro,
+body:has(>.topline) .about-grid p,
+body:has(>.topline) .about-box p,
+body:has(>.topline) .contact-panel p{
+  color:#40566a;
+  font-size:17px;
+  line-height:1.85;
+}
+body:has(>.topline) .product .num{
+  color:#087b78;
+  font-size:13px;
+}
+body:has(>.topline) .product p,
+body:has(>.topline) .insight p,
+body:has(>.topline) .factory-item p{
+  color:#4d6174;
+  font-size:15px;
+  line-height:1.75;
+}
+body:has(>.topline) .product a,
+body:has(>.topline) .text-link,
+body:has(>.topline) .video-link{
+  color:#125b91;
+  font-size:15px;
+  text-decoration:underline;
+  text-decoration-color:#9bbbd1;
+  text-underline-offset:3px;
+}
+body:has(>.topline) .pill,
+body:has(>.topline) .partner-tags span{
+  color:#29485f;
+  font-size:14px;
+}
+body:has(>.topline) .factory-item b,
+body:has(>.topline) .insight h3,
+body:has(>.topline) .about-box h3{
+  font-size:20px;
+}
+body:has(>.topline) .oem-list div{
+  color:#fff;
+  font-size:15px;
+  line-height:1.6;
+}
+body:has(>.topline) .contact-panel{
+  background:#f2f7fa;
+  border-color:#cbdce7;
+}
+body:has(>.topline) .contact-panel h2{
+  color:#102d4d;
+}
+body:has(>.topline) .contact-info{
+  color:#263f55;
+  font-size:16px;
+  line-height:1.9;
+  overflow-wrap:anywhere;
+}
+body:has(>.topline) .contact-info a{
+  color:#075f9b;
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+body:has(>.topline) .contact-info a[href^="https://wa.me"]{
+  color:#087b48;
+}
+body:has(>.topline) .video-note{
+  color:#4d6174;
+  font-size:14px;
+}
+body:has(>.topline) .btn{
+  font-size:15px;
+  line-height:1.5;
+}
+body:has(>.topline) .btn-primary,
+body:has(>.topline) .oem .btn{
+  background:#087b78;
+  color:#fff;
+}
+@media(max-width:760px){
+  body:has(>.topline){font-size:16px;line-height:1.75}
+  body:has(>.topline) .topline{font-size:12px}
+  body:has(>.topline) .topline .wrap{gap:6px}
+  body:has(>.topline) .intro,
+  body:has(>.topline) .about-grid p,
+  body:has(>.topline) .about-box p,
+  body:has(>.topline) .contact-panel p{font-size:16px}
+  body:has(>.topline) .product p,
+  body:has(>.topline) .insight p,
+  body:has(>.topline) .factory-item p{font-size:15px}
+  body:has(>.topline) .contact-info{font-size:15px}
+}
+@media(max-width:520px){
+  body:has(>.topline) .hero h1{font-size:clamp(34px,9vw,44px);line-height:1.12}
+  body:has(>.topline) h2{font-size:clamp(27px,7vw,34px)}
+  body:has(>.topline) .contact-panel{padding:24px 20px}
+  body:has(>.topline) .contact-panel h2{font-size:26px}
+}
