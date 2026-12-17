@@ -45,20 +45,22 @@ def replace_slots(template, values):
 def article_title(page_name):
     source_path = SOURCES / page_name
     source = source_path.read_text(encoding="utf-8")
-    match = re.search(r"<h1\\b[^>]*>([\\s\\S]*?)</h1>", source, re.I)
+    match = re.search(r"<h1\b[^>]*>([\s\S]*?)</h1>", source, re.I)
     if not match:
         return page_name.rsplit(".", 1)[0].replace("-", " ").title()
     title = re.sub(r"<[^>]+>", "", match.group(1))
-    return unescape(re.sub(r"\\s+", " ", title)).strip()
+    return unescape(re.sub(r"\s+", " ", title)).strip()
 
 
 def article_pagination(page_name, ordered_pages):
+    """Link each article to its immediate neighbors in the blog's displayed order."""
     try:
         index = ordered_pages.index(page_name)
     except ValueError:
         return ""
-    previous_page = ordered_pages[index + 1] if index + 1 < len(ordered_pages) else None
-    next_page = ordered_pages[index - 1] if index > 0 else None
+
+    previous_page = ordered_pages[index - 1] if index > 0 else None
+    next_page = ordered_pages[index + 1] if index + 1 < len(ordered_pages) else None
 
     def item(label, target, alignment):
         if not target:
@@ -72,8 +74,13 @@ def article_pagination(page_name, ordered_pages):
             '</div>'
         )
 
-    # The article template should not append Related Article / Products navigation.
-    return ""
+    return (
+        '<nav class="article-pagination" aria-label="Article navigation">'
+        f'{item("Previous Article", previous_page, "previous")}'
+        f'{item("Next Article", next_page, "next")}'
+        '</nav>'
+    )
+
 
 def render_article(page, source, relative_root, article_nav):
     head_match = HEAD_RE.search(source)
