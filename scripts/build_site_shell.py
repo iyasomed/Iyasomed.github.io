@@ -28,6 +28,7 @@ ARTICLE_RE = re.compile(r'<article\b[^>]*>[\s\S]*?</article>', re.I)
 CONTAINER_OPEN_RE = re.compile(r'<div\b[^>]*class=["\'][^"\']*container[^"\']*["\'][^>]*>', re.I)
 CONTAINER_CLOSE_RE = re.compile(r'</div\s*>(?=\s*(?:<div\s+id=["\']backToTop|$))', re.I)
 BACK_TO_TOP_RE = re.compile(r'<div\s+id=["\']backToTop["\'][\s\S]*?</div>', re.I)
+ARTICLE_PAGINATION_RE = re.compile(r'<nav\b(?=[^>]*class=["\'][^"\']*\barticle-pagination\b)[^>]*>[\s\S]*?</nav>', re.I)
 DOCTYPE = "<!doctype html>"
 HTML_OPEN = '<html lang="en">'
 BODY_OPEN = "<body>"
@@ -121,7 +122,7 @@ def render_article(page, source, relative_root, article_nav):
         "CONTAINER_BETWEEN_TOC_ARTICLE": fragment[toc_match.end():article_match.start()],
         "ARTICLE": article_match.group(0),
         "ARTICLE_NAV": article_nav,
-        "CONTAINER_AFTER_ARTICLE": fragment[article_match.end():container_close_match.start()],
+        "CONTAINER_AFTER_ARTICLE": ARTICLE_PAGINATION_RE.sub("", fragment[article_match.end():container_close_match.start()]),
         "CONTAINER_CLOSE": container_close_match.group(0),
         "BACK_TO_TOP": back_match.group(0) if back_match else "",
         "FOOTER": FOOTER.replace("{{ROOT}}", relative_root),
