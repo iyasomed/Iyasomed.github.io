@@ -60,7 +60,7 @@ def article_pagination(page_name, ordered_pages):
     except ValueError:
         return ""
 
-    previous_page = ordered_pages[index - 1] if index > 0 else None
+    previous_page = ordered_pages[index - 1] if index > 0 else "how-are-wheelchairs-manufactured-a-step-by-step-guide.html"
     next_page = ordered_pages[index + 1] if index + 1 < len(ordered_pages) else None
 
     def item(label, target, alignment):
