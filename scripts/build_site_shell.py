@@ -72,12 +72,8 @@ def article_pagination(page_name, ordered_pages):
             '</div>'
         )
 
-    return (
-        '<nav class="article-pagination" aria-label="Article navigation">'
-        f'{item("Previous Article", previous_page, "previous")}'
-        f'{item("Next Article", next_page, "next")}'
-        '</nav>'
-    )
+    # The article template should not append Related Article / Products navigation.
+    return ""
 
 def render_article(page, source, relative_root, article_nav):
     head_match = HEAD_RE.search(source)
