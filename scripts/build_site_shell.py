@@ -33,6 +33,33 @@ DOCTYPE = "<!doctype html>"
 HTML_OPEN = '<html lang="en">'
 BODY_OPEN = "<body>"
 
+# These eight articles must keep the site's standard layout without a
+# generated "Related Reading" block. Sanitize canonical sources before
+# rendering so the block cannot be reintroduced by this build workflow.
+RELATED_READING_PAGES = {
+    "what-factors-affect-the-driving-range-of-an-electric-wheelchair.html",
+    "best-practices-for-charging-and-maintaining-electric-wheelchair-batteries.html",
+    "10-important-safety-features-of-modern-electric-wheelchairs.html",
+    "what-determines-the-climbing-ability-of-an-electric-wheelchair.html",
+    "what-factors-determine-electric-wheelchair-speed.html",
+    "how-do-electromagnetic-brakes-work-in-electric-wheelchairs.html",
+    "how-much-motor-power-does-an-electric-wheelchair-need.html",
+    "understanding-waterproof-ratings-for-electric-wheelchairs.html",
+}
+RELATED_TOC_RE = re.compile(
+    r"""<li\b[^>]*>\s*<a\b[^>]*href=["']#related-reading["'][^>]*>[\s\S]*?</a>\s*</li>\s*""",
+    re.I,
+)
+RELATED_SECTION_RE = re.compile(
+    r"""\s*<h2\b(?=[^>]*id=["']related-reading["'])[^>]*>[\s\S]*?</ul>\s*""",
+    re.I,
+)
+
+
+def remove_related_reading(source):
+    source = RELATED_TOC_RE.sub("", source, count=1)
+    return RELATED_SECTION_RE.sub("", source, count=1)
+
 
 def replace_slots(template, values):
     for key, value in values.items():
@@ -165,7 +192,13 @@ def main():
         page = ROOT / "articles" / source.name
         relative_root = "../"
         try:
-            updated = render_article(page, source.read_text(encoding="utf-8"), relative_root, article_pagination(source.name, ordered_pages))
+            source_text = source.read_text(encoding="utf-8")
+            if source.name in RELATED_READING_PAGES:
+                cleaned_source = remove_related_reading(source_text)
+                if cleaned_source != source_text:
+                    source.write_text(cleaned_source, encoding="utf-8", newline="\n")
+                source_text = cleaned_source
+            updated = render_article(page, source_text, relative_root, article_pagination(source.name, ordered_pages))
         except (OSError, ValueError) as exc:
             errors.append(f"{source.relative_to(ROOT)}: {exc}")
             continue
